@@ -7,7 +7,9 @@ extern char _heap_start;
 int main(const char *args);
 
 extern char _pmem_start;
-#define PMEM_SIZE (128 * 1024 * 1024)
+// Must match the SRAM window NPC decodes (SRAM_SIZE in npc/vsrc/Xbar.sv) and
+// PMEM_SIZE in npc/include/sim/pmem.h; the heap ends at the top of it.
+#define PMEM_SIZE (32 * 1024 * 1024)
 #define PMEM_END  ((uintptr_t)&_pmem_start + PMEM_SIZE)
 
 #define SERIAL_PORT 0x10000000
