@@ -4,13 +4,31 @@
 
 static Context* (*user_handler)(Event, Context*) = NULL;
 
-Context* __am_irq_handle(Context *c) {
-  if (user_handler) {
-    Event ev = {0};
-    switch (c->mcause) {
-      default: ev.event = EVENT_ERROR; break;
-    }
+static Event decode_event(uintptr_t mcause, uintptr_t a7) {
+  Event ev = {0};
+  switch (mcause) {
+    case 8:
+    case 9:
+    case 11:
+      if (a7 == (uintptr_t)-1)
+        ev.event = EVENT_YIELD;
+      else
+        ev.event = EVENT_SYSCALL;
+      break;
+    default: ev.event = EVENT_ERROR; break;
+  }
 
+  return ev;
+}
+
+Context* __am_irq_handle(Context *c) {
+  Event ev = decode_event(c->mcause, c->GPR1);
+  // mepc points at the ecall itself; resume after it.
+  if (ev.event == EVENT_YIELD || ev.event == EVENT_SYSCALL) {
+    c->mepc += 4;
+  }
+
+  if (user_handler) {
     c = user_handler(ev, c);
     assert(c != NULL);
   }
@@ -31,7 +49,13 @@ bool cte_init(Context*(*handler)(Event, Context*)) {
 }
 
 Context *kcontext(Area kstack, void (*entry)(void *), void *arg) {
-  return NULL;
+  // Place the initial context immediately below the stack's high address.
+  Context *c = (Context *)((uintptr_t)kstack.end - sizeof(Context));
+  memset(c, 0, sizeof(Context));
+  c->mstatus = 0x1800;  // MPP = M, matching the reset value DiffTest expects
+  c->mepc = (uintptr_t)entry;
+  c->gpr[10] = (uintptr_t)arg;
+  return c;
 }
 
 void yield() {
