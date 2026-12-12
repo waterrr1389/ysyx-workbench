@@ -5,7 +5,7 @@
 
 ## Build, Test, and Development Commands
 - `make sim`: build the Verilator model into `../build-npc/Vtop`.
-- `make run IMG=<image.bin> ARGS="-b -e <image.elf>"`: run the model; `-b` is batch mode and `-e` loads ELF symbols. Always pass `IMG=`: the default `./dummy.bin` does not exist. Running through AM with `ARCH=riscv32i-npc` fills these in.
+- `make run IMG=<image.bin> ARGS="-b -e <image.elf>"`: run the model; `-b` is batch mode and `-e` loads ELF symbols. Always pass `IMG=`: the default `./dummy.bin` does not exist. Running through AM with `ARCH=riscv32e-npc` fills these in.
 - `meson setup ../build-npc-diff . -Ddifftest=true` then `make sim BUILD_DIR=$PWD/../build-npc-diff`: another configuration in its own build directory; options are listed in `meson.options`.
 - `make wave`: open `waveform.fst` in GTKWave.
 - `python3 tests/snapshot.py ../build-npc/Vtop`: exercise reset, writeback, CSR and trap snapshots through sdb; add `--ftrace` for a build with ftrace enabled.
@@ -19,7 +19,7 @@
 Verilog keeps the style already used in `vsrc/`: module and file names that match the function (`IDU.sv`, `EXU.sv`, `top.sv`), explicit signal widths, and `top` as the Verilator top module. C/C++ keeps small functions and warning-free builds. Beyond that, follow the workspace root `../AGENTS.md`.
 
 ## Testing Guidelines
-Validation is run-oriented: for an RTL change run `make sim`, then a program through AM (`make -C ../am-kernels/tests/cpu-tests ARCH=riscv32i-npc run ALL=dummy`), and inspect the waveform with `make wave` when behavior changes.
+Validation is run-oriented: for an RTL change run `make sim`, then a program through AM (`make -C ../am-kernels/tests/cpu-tests ARCH=riscv32e-npc run ALL=dummy`), and inspect the waveform with `make wave` when behavior changes.
 
 Changes to `SRAM.sv`, `Arbiter.sv`, `Xbar.sv`, `UART.sv`, `IFU.sv`, `LSU.sv` or their bus ports also need `make -C formal` to pass. The checks live in `formal/`:
 - `axi_props.sv` holds this project's own AXI4 protocol properties for one link (single-beat transfers, at most one transaction in flight). Each check module instantiates it per link, asserting what the design under test drives and assuming what its environment drives. Data values are not checked, so DiffTest still owns data correctness.

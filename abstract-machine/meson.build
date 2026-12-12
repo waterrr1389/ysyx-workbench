@@ -14,10 +14,6 @@ elif arch == 'riscv32e-npc'
   isa      = 'riscv32e'
   platform = 'npc'
   march    = ['-march=rv32e_zicsr', '-mabi=ilp32e']
-elif arch == 'riscv32i-npc'
-  isa      = 'riscv32i'
-  platform = 'npc'
-  march    = ['-march=rv32i_zicsr', '-mabi=ilp32']
 elif arch == 'native'
   isa      = 'native'
   platform = ''

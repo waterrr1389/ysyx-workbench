@@ -22,7 +22,7 @@ Git layout:
 - `make -C nemu riscv32-am_defconfig && make -C nemu`: load the checked-in RV32 preset and build NEMU into `build-nemu/` (Meson; the build directory's compiler must match `CONFIG_CC`).
 - `make -C nemu run IMG=/path/to/image.bin ARGS="--log=../build-nemu/nemu-log.txt --elf=/path/to/prog.elf"`: run with logs/ELF symbols.
 - `make -C npc sim`: build the Verilator model into `build-npc/Vtop` (Meson). `make -C npc run` rebuilds it first when RTL or harness sources changed.
-- `make -C am-kernels/tests/cpu-tests ARCH=riscv32i-npc run ALL=dummy`: run a CPU test on NPC in batch mode with ELF symbols. `riscv32e-npc` also exists and builds for RV32E.
+- `make -C am-kernels/tests/cpu-tests ARCH=riscv32e-npc run ALL=dummy`: run a CPU test on NPC in batch mode with ELF symbols.
 - NPC DiffTest: `meson setup build-npc-diff npc -Ddifftest=true -Dnemu_so=<path to the NEMU .so>`, then `make -C npc sim BUILD_DIR=$PWD/build-npc-diff`. Other options (`itrace`, `ftrace`, `mtrace`) are in `npc/meson.options`. NEMU built with `TARGET_SHARE` produces `build-nemu/riscv32-nemu-interpreter.so`.
 - `make -C npc/formal`: AXI4 formal checks of the NPC memory path; see `npc/AGENTS.md`.
 - `make -C am-kernels/tests/cpu-tests ARCH=riscv32-nemu -j 1 run`: run the full CPU regression suite on NEMU.
@@ -33,7 +33,7 @@ Git layout:
 - `make -C <subproject> clean`: clean local build outputs.
 
 Meson builds the AM libraries, the CPU tests and `yield-os`; the other am-kernels programs (and rt-thread) still use the AM Makefiles. One build directory per ARCH:
-- `meson setup build-riscv32-nemu --cross-file abstract-machine/cross/riscv32-nemu.ini` (also `riscv32e-npc`, `riscv32i-npc`; no cross file for `native`), then `ninja -C build-riscv32-nemu`.
+- `meson setup build-riscv32-nemu --cross-file abstract-machine/cross/riscv32-nemu.ini` (also `riscv32e-npc`; no cross file for `native`), then `ninja -C build-riscv32-nemu`.
 - `meson test -C build-riscv32-nemu` runs all CPU tests; `meson test -C build-riscv32-nemu add` runs one. NEMU tests run one at a time when NEMU's DiffTest is on.
 - `ninja -C build-riscv32-nemu run-yield-os` runs a program; `meson configure build-riscv32-nemu -Dmainargs=...` sets its mainargs.
 - `-Dnemu=` / `-Dnpc=` pick the simulator (default `build-nemu/...`, `build-npc/Vtop`); it is looked up at setup, so reconfigure after building it for the first time.
